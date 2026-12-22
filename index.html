@@ -234,9 +234,9 @@ body.ch #card{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 (function(){var last=90;addEventListener('deviceorientation',function(e){if(e.beta==null||e.gamma==null)return;var D=Math.PI/180,dx=-Math.cos(e.beta*D)*Math.sin(e.gamma*D);if(dx>.35)last=90;else if(dx<-.35)last=-90;},true);
 window.__scrAng=function(){var a=0;if(typeof window.orientation==='number')a=window.orientation;else{var o=screen.orientation;a=(o&&typeof o.angle==='number')?o.angle:0;if(a===270)a=-90;}
  var land=innerWidth>innerHeight,isLand=Math.abs(a)%180===90;if(land!==isLand)a=land?last:0;return a;};})();</script><script>/* 1119: 홈 화면 앱(전체 화면)에서 iOS가 화면 높이를 덜 알려 주는 문제 — 실제 화면 높이로 채움 */
-window.__fullH=function(){var sa=(navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);
+window.__fullH=function(){var sa=navigator.standalone===true;
  var h=innerHeight;if(!sa)return h;var a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),f=innerWidth>innerHeight?b:a,d=f-h;return (d>0&&d<90)?f:h};
-window.__fitH=function(){var sa=(navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);if(!sa)return;
+window.__fitH=function(){var sa=navigator.standalone===true;if(!sa)return;
  var H=__fullH(),g=function(i){return document.getElementById(i)},bar=g('bar');
  ['scene','map3','mapOv','shopLayer'].forEach(function(i){var e=g(i);if(e){e.style.bottom='auto';e.style.height=H+'px'}});
  if(bar){var cs=getComputedStyle(bar),L=parseFloat(cs.bottom)||0,ch=document.documentElement.clientHeight;
@@ -5065,7 +5065,7 @@ window.__helpWire=function(A){const b=A.querySelector('#helpBtn'),p=A.querySelec
 <div id="iosTip"><i>✕</i>아래 <b>공유 단추</b>를 누르고 <b>“홈 화면에 추가”</b>를 고르면<br>주소창 없이  앱처럼 꽉 찬 화면으로 열려요</div>
 <script>(function(){
   var app=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(app)return;   /* 이미 홈 화면 앱으로 열었으면 아무것도 안 함 */
+  if(app&&!/Android/.test(navigator.userAgent))return;   /* 아이폰 홈 화면 앱은 아무것도 안 함, 안드로이드 앱은 첫 톡에 펀치홀까지 꽉 채움 */
   var touch=matchMedia('(pointer: coarse)').matches, ua=navigator.userAgent, iOS=/iPhone|iPod/.test(ua), el=document.documentElement;
   /* ① 첫 톡에 꽉 찬 화면 (안드로이드·아이패드 — 아이폰은 애플이 막아 둠) */
   var rq=el.requestFullscreen||el.webkitRequestFullscreen, tried=false;
@@ -5086,7 +5086,7 @@ window.__warmVR=function(){if(window.__warmed)return;window.__warmed=1;const v=w
  try{fetch('atm_engine.js?v='+v).catch(()=>{window.__warmed=0});fetch('shops_all.json').catch(()=>{});fetch('atm_shop.html').catch(()=>{});}catch(e){window.__warmed=0}};
 addEventListener('load',()=>{const go=()=>window.__warmVR();window.requestIdleCallback?requestIdleCallback(go,{timeout:6000}):setTimeout(go,4000);});</script>
 <script>/* 1210 시우님: 설치한 앱(홈 화면)도 새 판이 올라가면 저절로 바뀌게 — 열 때·다시 볼 때마다 깃허브에서 판 번호를 확인 */
-window.__ATM_VER="20261222-1958";(function(){let busy=0;function chk(){if(busy)return;const L=document.getElementById('shopLayer');if(L&&!L.hidden)return;busy=1;
+window.__ATM_VER="20261222-2040";(function(){let busy=0;function chk(){if(busy)return;const L=document.getElementById('shopLayer');if(L&&!L.hidden)return;busy=1;
 fetch(location.pathname+'?x='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/__ATM_VER="([^"]+)"/);if(m&&m[1]!==window.__ATM_VER)location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{}).finally(()=>{busy=0});}
 addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});addEventListener('pageshow',e=>{if(e.persisted)chk();});})();</script>
 <div id="vrSoon" role="dialog" aria-modal="true" aria-labelledby="vsT"><div class="vs"><div class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg></div><b id="vsT">VR룸 준비 중</b><span class="vs-en">VR Room · Coming soon</span><p>모든 안마원에 VR 3D 안마원을<br>무료로 만들어 드리고 있습니다.<br>거의 완성되었으니<br>조금만 기다려 주세요.</p><button type="button" id="vsOk">확인</button></div></div>
