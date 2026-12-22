@@ -5069,7 +5069,7 @@ window.__helpWire=function(A){const b=A.querySelector('#helpBtn'),p=A.querySelec
   var touch=matchMedia('(pointer: coarse)').matches, ua=navigator.userAgent, iOS=/iPhone|iPod/.test(ua), el=document.documentElement;
   /* ① 첫 톡에 꽉 찬 화면 (안드로이드·아이패드 — 아이폰은 애플이 막아 둠) */
   var rq=el.requestFullscreen||el.webkitRequestFullscreen, tried=false;
-  function full(){if(window.__virt&&__virt()||tried||!touch||!rq||document.fullscreenElement||document.webkitFullscreenElement)return;tried=true;try{var r=rq.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){tried=false;});}catch(e){tried=false;}}
+  function full(e){var tch=touch||e&&(e.pointerType==='touch'||e.pointerType==='pen'||e.type==='touchend');if(window.__virt&&__virt()||tried||!tch||!rq||document.fullscreenElement||document.webkitFullscreenElement)return;tried=true;try{var r=rq.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){tried=false;});}catch(e){tried=false;}}
   addEventListener('pointerup',full,true);addEventListener('touchend',full,true);
   /* ② 안드로이드: 앱으로 설치 단추 */
   var dp=null,b=document.getElementById('appInst');
@@ -5086,7 +5086,7 @@ window.__warmVR=function(){if(window.__warmed)return;window.__warmed=1;const v=w
  try{fetch('atm_engine.js?v='+v).catch(()=>{window.__warmed=0});fetch('shops_all.json').catch(()=>{});fetch('atm_shop.html').catch(()=>{});}catch(e){window.__warmed=0}};
 addEventListener('load',()=>{const go=()=>window.__warmVR();window.requestIdleCallback?requestIdleCallback(go,{timeout:6000}):setTimeout(go,4000);});</script>
 <script>/* 1210 시우님: 설치한 앱(홈 화면)도 새 판이 올라가면 저절로 바뀌게 — 열 때·다시 볼 때마다 깃허브에서 판 번호를 확인 */
-window.__ATM_VER="20261222-1710";(function(){let busy=0;function chk(){if(busy)return;const L=document.getElementById('shopLayer');if(L&&!L.hidden)return;busy=1;
+window.__ATM_VER="20261222-1958";(function(){let busy=0;function chk(){if(busy)return;const L=document.getElementById('shopLayer');if(L&&!L.hidden)return;busy=1;
 fetch(location.pathname+'?x='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/__ATM_VER="([^"]+)"/);if(m&&m[1]!==window.__ATM_VER)location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{}).finally(()=>{busy=0});}
 addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});addEventListener('pageshow',e=>{if(e.persisted)chk();});})();</script>
 <div id="vrSoon" role="dialog" aria-modal="true" aria-labelledby="vsT"><div class="vs"><div class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg></div><b id="vsT">VR룸 준비 중</b><span class="vs-en">VR Room · Coming soon</span><p>모든 안마원에 VR 3D 안마원을<br>무료로 만들어 드리고 있습니다.<br>거의 완성되었으니<br>조금만 기다려 주세요.</p><button type="button" id="vsOk">확인</button></div></div>
