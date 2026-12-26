@@ -233,7 +233,11 @@ body.ch #card{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
 <script>/* 1120: 컴퓨터(마우스 쓰는 기기)는 기울기 센서 신호를 아예 안 받음 — 늘 반듯한 탑뷰 */window.__isPC=!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);</script><script>/* 1119: 아이패드 홈 화면 앱(iPadOS 26)은 화면 방향을 늘 '세로'로 잘못 알려 줌 — 화면 모양(가로/세로)과 중력 방향으로 직접 판단 */
 (function(){var last=90;addEventListener('deviceorientation',function(e){if(e.beta==null||e.gamma==null)return;var D=Math.PI/180,dx=-Math.cos(e.beta*D)*Math.sin(e.gamma*D);if(dx>.35)last=90;else if(dx<-.35)last=-90;},true);
 window.__scrAng=function(){var a=0;if(typeof window.orientation==='number')a=window.orientation;else{var o=screen.orientation;a=(o&&typeof o.angle==='number')?o.angle:0;if(a===270)a=-90;}
- var land=innerWidth>innerHeight,isLand=Math.abs(a)%180===90;if(land!==isLand)a=land?last:0;return a;};})();</script><script>/* 1119: 홈 화면 앱(전체 화면)에서 iOS가 화면 높이를 덜 알려 주는 문제 — 실제 화면 높이로 채움 */
+ var land=innerWidth>innerHeight,isLand=Math.abs(a)%180===90;if(land!==isLand)a=land?last:0;return a;};})();</script><script>/* 1226 시우님: 자이로(기울이면 움직이는 것) 일단 끔 — 벽·지도 모두 고정, 들어올 때 센서 허락 창도 안 띄움. 나중에 안쪽 메뉴에서 켜고 끄는 버튼으로 다룸(window.__gyroOn) */
+(function(){window.__gyroOn=false;var W=window,T={deviceorientation:1,devicemotion:1},M=new WeakMap(),add=W.addEventListener,rm=W.removeEventListener;
+W.addEventListener=function(t,f,o){if(T[t]&&typeof f==='function'){var g=M.get(f);if(!g){g=function(e){if(W.__gyroOn)return f.call(this,e)};M.set(f,g)}return add.call(this,t,g,o)}return add.call(this,t,f,o)};
+W.removeEventListener=function(t,f,o){return rm.call(this,t,(T[t]&&M.get(f))||f,o)};
+[W.DeviceOrientationEvent,W.DeviceMotionEvent].forEach(function(D){if(D&&typeof D.requestPermission==='function'){var r=D.requestPermission.bind(D);D.requestPermission=function(){return W.__gyroOn?r():Promise.resolve('denied')}}});})();</script><script>/* 1119: 홈 화면 앱(전체 화면)에서 iOS가 화면 높이를 덜 알려 주는 문제 — 실제 화면 높이로 채움 */
 window.__fullH=function(){var sa=navigator.standalone===true;
  var h=innerHeight;if(!sa)return h;var a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),f=innerWidth>innerHeight?b:a,d=f-h;return (d>0&&d<90)?f:h};
 window.__fitH=function(){var sa=navigator.standalone===true;if(!sa)return;
@@ -5086,7 +5090,7 @@ window.__warmVR=function(){if(window.__warmed)return;window.__warmed=1;const v=w
  try{fetch('atm_engine.js?v='+v).catch(()=>{window.__warmed=0});fetch('shops_all.json').catch(()=>{});fetch('atm_shop.html').catch(()=>{});}catch(e){window.__warmed=0}};
 addEventListener('load',()=>{const go=()=>window.__warmVR();window.requestIdleCallback?requestIdleCallback(go,{timeout:6000}):setTimeout(go,4000);});</script>
 <script>/* 1210 시우님: 설치한 앱(홈 화면)도 새 판이 올라가면 저절로 바뀌게 — 열 때·다시 볼 때마다 깃허브에서 판 번호를 확인 */
-window.__ATM_VER="20261226-1000";(function(){let busy=0;function chk(){if(busy)return;const L=document.getElementById('shopLayer');if(L&&!L.hidden)return;busy=1;
+window.__ATM_VER="20261226-1005";(function(){let busy=0;function chk(){if(busy)return;const L=document.getElementById('shopLayer');if(L&&!L.hidden)return;busy=1;
 fetch(location.pathname+'?x='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/__ATM_VER="([^"]+)"/);if(m&&m[1]!==window.__ATM_VER)location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{}).finally(()=>{busy=0});}
 addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});addEventListener('pageshow',e=>{if(e.persisted)chk();});})();</script>
 <div id="vrSoon" role="dialog" aria-modal="true" aria-labelledby="vsT"><div class="vs"><div class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg></div><b id="vsT">VR룸 준비 중</b><span class="vs-en">VR Room · Coming soon</span><p>모든 안마원에 VR 3D 안마원을<br>무료로 만들어 드리고 있습니다.<br>거의 완성되었으니<br>조금만 기다려 주세요.</p><button type="button" id="vsOk">확인</button></div></div>
