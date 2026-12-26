@@ -424,7 +424,7 @@ function resize(){if(window.__fitH)__fitH();W=innerWidth;H=window.__fullH?__full
 // ── 상태 ──
 if(window.__isPC)document.documentElement.style.setProperty('--pk',clamp(screen.width/1138,1,2).toFixed(3));
 let sx=P/2,sy=HT/2,vx=0,vy=0,zoom=VSCALE,rotX=BASE_X,rotY=BASE_Y,tgX=BASE_X,tgY=BASE_Y;
-const IS_PC=!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);if(IS_PC){rotX=rotY=tgX=tgY=0;}   // 1119 시우님: 컴퓨터는 센서가 없으니 늘 반듯한 탑뷰
+const IS_PC=!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);if(IS_PC||!window.__gyroOn){rotX=rotY=tgX=tgY=0;}/* 1226: 자이로 끈 동안은 폰·아이패드도 반듯한 정면으로 고정 */   // 1119 시우님: 컴퓨터는 센서가 없으니 늘 반듯한 탑뷰
 const ZMIN=.3,ZMAX=4,ZDIVE=VSCALE*2;/* 1123 시우님: 손가락은 홈 크기의 2배에서 진입, 휠은 칸 수(3번째)로 */let ex,ey,nx,ny,nz,quads=0;
 let WT=null,WC=null;
 function basis(){if(WC){let M=m3mul(m3ang(rotX,rotY),WC);M=m3clamp(M,60+12*gE);{const fk=window.__flatK?__flatK():1;if(fk<.999)M=m3orth(M.map((v,i)=>v*fk+(i%4===0?1-fk:0)));}ex=[M[0],M[1],M[2]];ey=[M[3],M[4],M[5]];nx=M[6];ny=M[7];nz=M[8];return;}const fk=window.__flatK?__flatK():1,a=rotX*fk*Math.PI/180,b=rotY*fk*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);ex=[cb,sb*sa,-sb*ca];ey=[0,ca,sa];nx=sb;ny=-cb*sa;nz=cb*ca;}
@@ -589,7 +589,7 @@ function m3clamp(M,maxDeg){const nz=clamp(M[8],-1,1),ph=Math.acos(nz),mx=maxDeg*
   let kx=M[7],ky=-M[6];const l=Math.hypot(kx,ky);if(l<1e-6)return M;return m3mul(m3rod([kx/l,ky/l,0],ph-mx),M);}
 // 중력만 쓴다(방위·비틀기는 안 씀 — 방위는 기준이 없어서 글자가 제멋대로 돌아감).
 // 폰에서 본 '하늘 방향' 하나로 판의 자세를 정한다: 책상에 눕히면 무조건 정면, 기울이면 기울인 쪽으로 기울인 만큼. 글자는 돌지 않는다.
-let cBX=BASE_X,cBY=BASE_Y;if(IS_PC){cBX=cBY=0;}
+let cBX=BASE_X,cBY=BASE_Y;if(IS_PC||!window.__gyroOn){cBX=cBY=0;}
 function setTg(){tgX=clamp(cBX,-55,55);tgY=clamp(cBY,-62,62);}
 // 세게 흔들수록 판도 세게: gE = 흔드는 세기(0 차분함 ~ 1 세게). 빠르게 움직이면 바로 올라가고, 멈추면 1초쯤에 걸쳐 가라앉는다.
 let gU=null,gE=0,gW=0,gTm=0,gTs=0;
@@ -5090,7 +5090,7 @@ window.__warmVR=function(){if(window.__warmed)return;window.__warmed=1;const v=w
  try{fetch('atm_engine.js?v='+v).catch(()=>{window.__warmed=0});fetch('shops_all.json').catch(()=>{});fetch('atm_shop.html').catch(()=>{});}catch(e){window.__warmed=0}};
 addEventListener('load',()=>{const go=()=>window.__warmVR();window.requestIdleCallback?requestIdleCallback(go,{timeout:6000}):setTimeout(go,4000);});</script>
 <script>/* 1210 시우님: 설치한 앱(홈 화면)도 새 판이 올라가면 저절로 바뀌게 — 열 때·다시 볼 때마다 깃허브에서 판 번호를 확인 */
-window.__ATM_VER="20261226-1005";(function(){let busy=0;function chk(){if(busy)return;const L=document.getElementById('shopLayer');if(L&&!L.hidden)return;busy=1;
+window.__ATM_VER="20261226-1010";(function(){let busy=0;function chk(){if(busy)return;const L=document.getElementById('shopLayer');if(L&&!L.hidden)return;busy=1;
 fetch(location.pathname+'?x='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/__ATM_VER="([^"]+)"/);if(m&&m[1]!==window.__ATM_VER)location.replace(location.pathname+'?v='+m[1]+location.hash);}).catch(()=>{}).finally(()=>{busy=0});}
 addEventListener('load',()=>setTimeout(chk,1500));document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});addEventListener('pageshow',e=>{if(e.persisted)chk();});})();</script>
 <div id="vrSoon" role="dialog" aria-modal="true" aria-labelledby="vsT"><div class="vs"><div class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg></div><b id="vsT">VR룸 준비 중</b><span class="vs-en">VR Room · Coming soon</span><p>모든 안마원에 VR 3D 안마원을<br>무료로 만들어 드리고 있습니다.<br>거의 완성되었으니<br>조금만 기다려 주세요.</p><button type="button" id="vsOk">확인</button></div></div>
